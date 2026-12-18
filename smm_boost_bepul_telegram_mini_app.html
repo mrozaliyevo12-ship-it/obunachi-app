@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SMM Boost — Bepul Telegram Mini App</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(251, 207, 232, 0.55) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(254, 205, 211, 0.55) 0%, transparent 42%),
+        linear-gradient(180deg, #fff5f7 0%, #fdf2f8 45%, #fff1f2 100%);
+      min-height: 100vh;
+      color: #1f2937;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 30px -12px rgba(244, 63, 94, 0.14);
+    }
+    .nav-shell {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 12px 32px -10px rgba(15, 23, 42, 0.16);
+    }
+    .platform-card {
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .platform-card:active {
+      transform: scale(0.97);
+    }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    .slide-up {
+      animation: slideUp 0.22s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: toastIn 0.22s ease-out;
+    }
+    @keyframes toastIn {
+      from { transform: translate(-50%, -14px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased">
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl text-sm font-medium text-white shadow-lg max-w-[92vw] text-center toast-enter"></div>
+
+  <div class="mx-auto max-w-md min-h-screen flex flex-col px-4 pt-4 pb-28">
+    <!-- Top Header -->
+    <header class="flex items-center justify-center mb-5">
+      <div class="glass-card rounded-full px-3 py-2 flex items-center gap-3 w-full max-w-[340px]">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-rose-500 to-pink-500 flex items-center justify-center text-white font-bold text-sm shrink-0 shadow-sm" id="userAvatar">
+          SB
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-bold text-gray-900 truncate" id="userHandle">@sizning_bot</div>
+          <div class="text-[11px] text-gray-500 leading-tight">Bepul almashuv rejimi</div>
+        </div>
+        <div class="bg-rose-50 border border-rose-100 rounded-full px-3 py-1.5 flex items-center gap-1.5 shrink-0">
+          <svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="12" r="10" opacity="0.25"></circle>
+            <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-1a3 3 0 0 1-2.5-1.5l1.6-1A1.6 1.6 0 0 0 11.7 14c1 0 1.6-.4 1.6-1s-.5-.9-1.7-1.2l-.7-.2c-1.8-.5-2.7-1.3-2.7-2.8a2.7 2.7 0 0 1 2.3-2.7V5h2v1a3 3 0 0 1 2.3 1.3l-1.5 1a1.5 1.5 0 0 0-1.4-.7c-.9 0-1.4.4-1.4 1s.4.8 1.5 1.1l.7.2c2 .5 2.9 1.3 2.9 2.9a2.8 2.8 0 0 1-2.6 2.8z"></path>
+          </svg>
+          <span class="text-xs font-extrabold text-rose-700" id="headerBalance">50</span>
+          <span class="text-[11px] font-semibold text-rose-500">tanga</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="flex-1">
+      <!-- BOOST TAB -->
+      <section id="view-boost" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-xl font-extrabold text-gray-900 tracking-tight">Xizmatlar</h1>
+            <p class="text-xs text-gray-500 mt-0.5">Obunachi, like va prosmotr buyurtma bering</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-100/80 text-rose-600">
+            Bepul &amp; Tezkor
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Instagram -->
+          <button type="button" data-platform="instagram" class="platform-card glass-card rounded-3xl p-4 text-left flex flex-col justify-between min-h-[156px]">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm" style="background: linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af);">
+              <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <circle cx="12" cy="12" r="4"></circle>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </div>
+            <div class="mt-3">
+              <div class="font-bold text-gray-900 text-base leading-snug">Instagram</div>
+              <div class="text-[11px] text-gray-500 mt-0.5">Obunachi, Prosmotr, Like</div>
+              <span class="inline-block mt-2.5 text-[10px] font-bold tracking-wide px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-100">
+                AKTIV
+              </span>
+            </div>
+          </button>
+
+          <!-- Telegram -->
+          <button type="button" data-platform="telegram" class="platform-card glass-card rounded-3xl p-4 text-left flex flex-col justify-between min-h-[156px]">
+            <div class="w-12 h-12 rounded-2xl bg-sky-500 flex items-center justify-center shadow-sm">
+              <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21.9 4.6a1 1 0 0 0-1.3-.9L3.1 10.6a1 1 0 0 0 .1 1.9l4.3 1.4 1.6 5a1 1 0 0 0 1.7.4l2.4-2.4 4.2 3.1a1 1 0 0 0 1.6-.6l3-13.9a1 1 0 0 0-.1-.9zM9.4 13.6l8.2-5.1-6.5 6.4-.3 2.8-1.4-4.1z"></path>
+              </svg>
+            </div>
+            <div class="mt-3">
+              <div class="font-bold text-gray-900 text-base leading-snug">Telegram</div>
+              <div class="text-[11px] text-gray-500 mt-0.5">Obunachi, Prosmotr, Reaksiya</div>
+              <span class="inline-block mt-2.5 text-[10px] font-bold tracking-wide px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-600 border border-sky-100">
+                TEZKOR
+              </span>
+            </div>
+          </button>
+
+          <!-- TikTok -->
+          <button type="button" data-platform="tiktok" class="platform-card glass-card rounded-3xl p-4 text-left flex flex-col justify-between min-h-[156px]">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm" style="background: linear-gradient(135deg, #111827, #0f766e 60%, #be123c);">
+              <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298-.002.595.042.88.13V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 3 15.66a6.34 6.34 0 0 0 10.86 4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.52z"></path>
+              </svg>
+            </div>
+            <div class="mt-3">
+              <div class="font-bold text-gray-900 text-base leading-snug">TikTok</div>
+              <div class="text-[11px] text-gray-500 mt-0.5">Obunachi, Video Rivoj</div>
+              <span class="inline-block mt-2.5 text-[10px] font-bold tracking-wide px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-100">
+                TREND
+              </span>
+            </div>
+          </button>
+
+          <!-- Free Coins Shortcut -->
+          <button type="button" id="goToTasksBtn" class="platform-card glass-card rounded-3xl p-4 text-left flex flex-col justify-between min-h-[156px] border-dashed border-rose-200">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-600 shadow-sm">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14"></path>
+              </svg>
+            </div>
+            <div class="mt-3">
+              <div class="font-bold text-gray-900 text-base leading-snug">Tanga yig‘ish</div>
+              <div class="text-[11px] text-gray-500 mt-0.5">Vazifa bajarib bepul oling</div>
+              <span class="inline-block mt-2.5 text-[10px] font-bold tracking-wide px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                BEPUL +
+              </span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Quick info card -->
+        <div class="glass-card rounded-3xl p-4">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 16v-4M12 8h.01"></path>
+              </svg>
+            </div>
+            <div class="text-xs text-gray-600 leading-relaxed">
+              <span class="font-bold text-gray-900">Bu qanday bepul ishlaydi?</span><br />
+              Siz <span class="font-semibold text-gray-800">Vazifalar</span> bo‘limida boshqa foydalanuvchilarga obuna bo‘lib tanga yig‘asiz. Keyin o‘sha tangaga o‘zingizga obunachi, like yoki prosmotr buyurtma berasiz. Bu demo versiyada buyurtmangiz darhol <span class="font-semibold text-gray-800">Vazifalar</span> ro‘yxatiga qo‘shiladi.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TASKS TAB -->
+      <section id="view-tasks" class="hidden space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h1 class="text-xl font-extrabold text-gray-900 tracking-tight">Vazifalar</h1>
+            <p class="text-xs text-gray-500 mt-0.5">Bajarib tanga ishlang va sarflang</p>
+          </div>
+          <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-3 py-1 rounded-full shrink-0" id="availableTasksCount">
+            0 ta mavjud
+          </span>
+        </div>
+
+        <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1" id="taskFilters">
+          <button type="button" data-filter="all" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-rose-500 text-white shadow-sm shrink-0">Barchasi</button>
+          <button type="button" data-filter="instagram" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/80 text-gray-600 border border-gray-200 shrink-0">Instagram</button>
+          <button type="button" data-filter="telegram" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/80 text-gray-600 border border-gray-200 shrink-0">Telegram</button>
+          <button type="button" data-filter="tiktok" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/80 text-gray-600 border border-gray-200 shrink-0">TikTok</button>
+        </div>
+
+        <div id="tasksList" class="space-y-3"></div>
+      </section>
+
+      <!-- PROFILE TAB -->
+      <section id="view-profile" class="hidden space-y-4">
+        <div>
+          <h1 class="text-xl font-extrabold text-gray-900 tracking-tight">Profil</h1>
+          <p class="text-xs text-gray-500 mt-0.5">Balans, buyurtmalar va bot sozlamalari</p>
+        </div>
+
+        <!-- Balance & Stats -->
+        <div class="glass-card rounded-3xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs text-gray-500 font-medium">Joriy balans</div>
+              <div class="text-3xl font-extrabold text-gray-900 mt-0.5">
+                <span id="profileBalance">50</span> <span class="text-base font-bold text-rose-500">tanga</span>
+              </div>
+            </div>
+            <button type="button" id="profileEarnBtn" class="px-4 py-2 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-sm transition">
+              + Tanga olish
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-2 border-t border-gray-100">
+            <div class="bg-gray-50/80 rounded-2xl p-3">
+              <div class="text-[11px] text-gray-500">Bajarilgan vazifalar</div>
+              <div class="text-lg font-extrabold text-gray-900 mt-0.5" id="statCompleted">0</div>
+            </div>
+            <div class="bg-gray-50/80 rounded-2xl p-3">
+              <div class="text-[11px] text-gray-500">Berilgan buyurtmalar</div>
+              <div class="text-lg font-extrabold text-gray-900 mt-0.5" id="statOrders">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Orders -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-gray-900">Buyurtmalarim</h2>
+            <span class="text-[11px] text-gray-500" id="ordersBadge">0 ta</span>
+          </div>
+          <div id="ordersList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Referral -->
+        <div class="glass-card rounded-3xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="text-sm font-bold text-gray-900">Do‘st taklif qilish (+10 tanga)</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="refLink" type="text" readonly value="https://t.me/sizning_bot?start=ref_demo" class="flex-1 text-xs bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-gray-700 outline-none" />
+            <button type="button" id="copyRefBtn" class="px-3.5 py-2 rounded-xl bg-gray-900 text-white text-xs font-semibold shrink-0 active:scale-95 transition">
+              Nusxa
+            </button>
+          </div>
+        </div>
+
+        <!-- Free Launch Guide Accordion -->
+        <details class="glass-card rounded-3xl p-4 group">
+          <summary class="text-sm font-bold text-gray-900 cursor-pointer list-none flex items-center justify-between">
+            <span>Qanday qilib Telegramda bepul ishga tushiriladi?</span>
+            <span class="text-gray-400 group-open:rotate-180 transition-transform">▾</span>
+          </summary>
+          <ol class="mt-3 space-y-2 text-xs text-gray-600 list-decimal list-inside leading-relaxed">
+            <li>Telegramda <span class="font-semibold text-gray-800">@BotFather</span> orqali yangi bot oching (bepul).</li>
+            <li>Shu faylni <span class="font-semibold text-gray-800">GitHub Pages</span> yoki <span class="font-semibold text-gray-800">Vercel</span> ga joylab, HTTPS havola oling (bepul).</li>
+            <li>@BotFather ichida <span class="font-semibold text-gray-800">/newapp</span> yoki Menu Button orqali o‘sha havolani ulang.</li>
+            <li>Keyin real almashuv va foydalanuvchi balansini hamma uchun umumiy saqlash uchun <span class="font-semibold text-gray-800">Supabase</span> bepul bazasini ulash mumkin.</li>
+          </ol>
+        </details>
+
+        <div class="flex justify-center pt-1">
+          <button type="button" id="resetDemoBtn" class="text-xs font-medium text-gray-400 hover:text-rose-500 underline underline-offset-4 transition">
+            Demo ma’lumotlarni boshidan tiklash
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md z-30">
+      <div class="nav-shell rounded-[26px] p-1.5 grid grid-cols-3 gap-1">
+        <button type="button" data-tab="boost" class="nav-btn py-2.5 rounded-[20px] flex flex-col items-center justify-center gap-0.5 text-rose-600 bg-rose-50 font-semibold transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span class="text-[11px]">Boost</span>
+        </button>
+        <button type="button" data-tab="tasks" class="nav-btn py-2.5 rounded-[20px] flex flex-col items-center justify-center gap-0.5 text-gray-500 font-medium transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <span class="text-[11px]">Vazifalar</span>
+        </button>
+        <button type="button" data-tab="profile" class="nav-btn py-2.5 rounded-[20px] flex flex-col items-center justify-center gap-0.5 text-gray-500 font-medium transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span class="text-[11px]">Profil</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Order Modal -->
+  <div id="orderModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center modal-backdrop p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl slide-up max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div id="modalPlatformIcon" class="w-10 h-10 rounded-xl flex items-center justify-center text-white"></div>
+          <div>
+            <h3 id="modalTitle" class="text-base font-extrabold text-gray-900">Instagram</h3>
+            <p class="text-[11px] text-gray-500">Xizmat turini va sonini tanlang</p>
+          </div>
+        </div>
+        <button type="button" id="closeModalBtn" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-lg leading-none hover:bg-gray-200">×</button>
+      </div>
+
+      <form id="orderForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1.5">Xizmat turi</label>
+          <div id="serviceOptions" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <div>
+          <label for="orderLink" class="block text-xs font-semibold text-gray-700 mb-1.5">Profil yoki post havolasi</label>
+          <input id="orderLink" type="text" required placeholder="https://instagram.com/username" class="w-full rounded-2xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 focus:bg-white focus:border-rose-400 focus:ring-2 focus:ring-rose-100 outline-none transition" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="orderQty" class="text-xs font-semibold text-gray-700">Miqdor</label>
+            <span class="text-[11px] text-gray-500" id="unitPriceLabel">1 dona = 2 tanga</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2 mb-2">
+            <button type="button" data-qty="5" class="qty-preset py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-rose-50 hover:text-rose-600">5</button>
+            <button type="button" data-qty="10" class="qty-preset py-1.5 rounded-xl text-xs font-semibold bg-rose-100 text-rose-700">10</button>
+            <button type="button" data-qty="25" class="qty-preset py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-rose-50 hover:text-rose-600">25</button>
+            <button type="button" data-qty="50" class="qty-preset py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-rose-50 hover:text-rose-600">50</button>
+          </div>
+          <input id="orderQty" type="number" min="1" max="1000" value="10" required class="w-full rounded-2xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 focus:bg-white focus:border-rose-400 focus:ring-2 focus:ring-rose-100 outline-none transition" />
+        </div>
+
+        <div class="rounded-2xl bg-rose-50/80 border border-rose-100 p-3 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] text-rose-600 font-medium">Jami xarajat</div>
+            <div class="text-lg font-extrabold text-rose-700"><span id="totalCost">20</span> tanga</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] text-gray-500">Balansingiz</div>
+            <div class="text-sm font-bold text-gray-900"><span id="modalBalance">50</span> tanga</div>
+          </div>
+        </div>
+
+        <button type="submit" id="submitOrderBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 text-white font-bold text-sm shadow-md active:scale-[0.98] transition">
+          Buyurtmani joylash
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'smm_boost_free_demo_v1';
+
+    const PLATFORMS = {
+      instagram: {
+        name: 'Instagram',
+        placeholder: 'https://instagram.com/username',
+        iconBg: 'linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af)',
+        services: [
+          { id: 'ig_follow', label: 'Obunachi', costPerUnit: 2, reward: 2, verb: 'Obuna bo‘lish' },
+          { id: 'ig_like', label: 'Like', costPerUnit: 1, reward: 1, verb: 'Like bosish' },
+          { id: 'ig_view', label: 'Prosmotr', costPerUnit: 0.5, reward: 1, verb: 'Ko‘rish' },
+          { id: 'ig_share', label: 'Share', costPerUnit: 1.5, reward: 2, verb: 'Ulashish' },
+        ]
+      },
+      telegram: {
+        name: 'Telegram',
+        placeholder: 'https://t.me/kanal_nomi',
+        iconBg: '#0ea5e9',
+        services: [
+          { id: 'tg_follow', label: 'Obunachi', costPerUnit: 2, reward: 2, verb: 'Obuna bo‘lish' },
+          { id: 'tg_view', label: 'Prosmotr', costPerUnit: 0.5, reward: 1, verb: 'Ko‘rish' },
+          { id: 'tg_react', label: 'Reaksiya', costPerUnit: 1, reward: 1, verb: 'Reaksiya bosish' },
+        ]
+      },
+      tiktok: {
+        name: 'TikTok',
+        placeholder: 'https://tiktok.com/@username',
+        iconBg: 'linear-gradient(135deg, #111827, #0f766e 60%, #be123c)',
+        services: [
+          { id: 'tt_follow', label: 'Obunachi', costPerUnit: 2, reward: 2, verb: 'Obuna bo‘lish' },
+          { id: 'tt_like', label: 'Like', costPerUnit: 1, reward: 1, verb: 'Like bosish' },
+          { id: 'tt_view', label: 'Prosmotr', costPerUnit: 0.5, reward: 1, verb: 'Ko‘rish' },
+        ]
+      }
+    };
+
+    const DEFAULT_TASKS = [
+      { id: 't1', platform: 'instagram', type: 'Obunachi', title: '@uz_creative_studio sahifasiga obuna', link: 'https://instagram.com/uz_creative_studio', reward: 2 },
+      { id: 't2', platform: 'instagram', type: 'Like', title: 'Reels videosiga like bosish', link: 'https://instagram.com/', reward: 1 },
+      { id: 't3', platform: 'telegram', type: 'Obunachi', title: '@dasturlash_uz kanaliga a’zo bo‘lish', link: 'https://t.me/dasturlash_uz', reward: 2 },
+      { id: 't4', platform: 'tiktok', type: 'Obunachi', title: '@toshkent_vlog profiliga obuna', link: 'https://tiktok.com/', reward: 2 },
+      { id: 't5', platform: 'instagram', type: 'Prosmotr', title: 'Yangi Reels videoni ko‘rish', link: 'https://instagram.com/', reward: 1 },
+      { id: 't6', platform: 'telegram', type: 'Reaksiya', title: 'Oxirgi postga reaksiya qoldirish', link: 'https://t.me/', reward: 1 },
+    ];
+
+    function getDefaultState() {
+      return {
+        balance: 50,
+        tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)),
+        completedTaskIds: [],
+        orders: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.balance !== 'number' || !Array.isArray(parsed.tasks)) {
+          return getDefaultState();
+        }
+        return {
+          balance: parsed.balance,
+          tasks: parsed.tasks,
+          completedTaskIds: Array.isArray(parsed.completedTaskIds) ? parsed.completedTaskIds : [],
+          orders: Array.isArray(parsed.orders) ? parsed.orders : []
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    }
+
+    let state = loadState();
+    let activeTab = 'boost';
+    let taskFilter = 'all';
+    let currentPlatformKey = 'instagram';
+    let currentServiceId = 'ig_follow';
+    let toastTimer = null;
+
+    // Optional Telegram WebApp integration
+    (function initTelegram() {
+      try {
+        const tg = window.Telegram && window.Telegram.WebApp;
+        if (tg) {
+          tg.ready();
+          tg.expand();
+          const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+          if (user) {
+            const label = user.username ? '@' + user.username : (user.first_name || 'Foydalanuvchi');
+            document.getElementById('userHandle').textContent = label;
+            document.getElementById('userAvatar').textContent = (user.first_name || 'S').slice(0, 2).toUpperCase();
+          }
+        }
+      } catch (e) {
+        // Safe fallback outside Telegram
+      }
+    })();
+
+    function showToast(message, tone = 'dark') {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-xs font-semibold text-white shadow-lg max-w-[92vw] text-center toast-enter ' +
+        (tone === 'success' ? 'bg-emerald-600' : tone === 'error' ? 'bg-rose-600' : 'bg-gray-900');
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2600);
+    }
+
+    function formatCoins(val) {
+      return Number.isInteger(val) ? String(val) : val.toFixed(1);
+    }
+
+    function getPlatformBadgeSvg(platform) {
+      if (platform === 'instagram') {
+        return `<div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af);">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <circle cx="12" cy="12" r="4"></circle>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </div>`;
+      }
+      if (platform === 'telegram') {
+        return `<div class="w-10 h-10 rounded-xl bg-sky-500 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21.9 4.6a1 1 0 0 0-1.3-.9L3.1 10.6a1 1 0 0 0 .1 1.9l4.3 1.4 1.6 5a1 1 0 0 0 1.7.4l2.4-2.4 4.2 3.1a1 1 0 0 0 1.6-.6l3-13.9a1 1 0 0 0-.1-.9z"></path>
+          </svg>
+        </div>`;
+      }
+      return `<div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #111827, #0f766e 60%, #be123c);">
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298-.002.595.042.88.13V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 3 15.66a6.34 6.34 0 0 0 10.86 4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.52z"></path>
+        </svg>
+      </div>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderBalances() {
+      const formatted = formatCoins(state.balance);
+      document.getElementById('headerBalance').textContent = formatted;
+      document.getElementById('profileBalance').textContent = formatted;
+      document.getElementById('modalBalance').textContent = formatted;
+      document.getElementById('statCompleted').textContent = state.completedTaskIds.length;
+      document.getElementById('statOrders').textContent = state.orders.length;
+      document.getElementById('ordersBadge').textContent = state.orders.length + ' ta';
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ['boost', 'tasks', 'profile'].forEach((t) => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('text-rose-600', isActive);
+        btn.classList.toggle('bg-rose-50', isActive);
+        btn.classList.toggle('font-semibold', isActive);
+        btn.classList.toggle('text-gray-500', !isActive);
+        btn.classList.toggle('font-medium', !isActive);
+      });
+      if (tab === 'tasks') renderTasks();
+      if (tab === 'profile') renderOrders();
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('tasksList');
+      const available = state.tasks.filter((t) => !state.completedTaskIds.includes(t.id));
+      document.getElementById('availableTasksCount').textContent = available.length + ' ta mavjud';
+
+      const filtered = state.tasks.filter((t) => taskFilter === 'all' || t.platform === taskFilter);
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="glass-card rounded-3xl p-6 text-center text-xs text-gray-500">Bu bo‘limda hozircha vazifa yo‘q.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((task) => {
+        const done = state.completedTaskIds.includes(task.id);
+        return `<div class="glass-card rounded-3xl p-3.5 flex items-center gap-3 ${done ? 'opacity-65' : ''}">
+          ${getPlatformBadgeSvg(task.platform)}
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold uppercase tracking-wide text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">${escapeHtml(task.type)}</span>
+              <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">+${formatCoins(task.reward)} tanga</span>
+            </div>
+            <div class="text-xs font-semibold text-gray-900 mt-1 truncate">${escapeHtml(task.title)}</div>
+          </div>
+          ${done
+            ? `<span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-600 text-[11px] font-bold shrink-0">Bajarildi</span>`
+            : `<button type="button" data-task-id="${escapeHtml(task.id)}" class="complete-task-btn px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shrink-0 active:scale-95 transition">Bajarish</button>`
+          }
+        </div>`;
+      }).join('');
+
+      list.querySelectorAll('.complete-task-btn').forEach((btn) => {
+        btn.addEventListener('click', () => completeTask(btn.dataset.taskId, btn));
+      });
+    }
+
+    function completeTask(taskId, btnEl) {
+      if (state.completedTaskIds.includes(taskId)) return;
+      const task = state.tasks.find((t) => t.id === taskId);
+      if (!task) return;
+
+      btnEl.disabled = true;
+      btnEl.textContent = 'Tekshirilmoqda...';
+      btnEl.classList.add('opacity-75');
+
+      setTimeout(() => {
+        if (!state.completedTaskIds.includes(taskId)) {
+          state.completedTaskIds.push(taskId);
+          state.balance = Math.round((state.balance + task.reward) * 10) / 10;
+          saveState();
+          renderBalances();
+          renderTasks();
+          showToast(`+${formatCoins(task.reward)} tanga balansingizga qo‘shildi!`, 'success');
+        }
+      }, 650);
+    }
+
+    function renderOrders() {
+      const container = document.getElementById('ordersList');
+      if (state.orders.length === 0) {
+        container.innerHTML = `<div class="glass-card rounded-3xl p-5 text-center text-xs text-gray-500">Hali buyurtma bermagansiz. <strong>Boost</strong> bo‘limidan obunachi yoki prosmotr qo‘shing.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.orders.slice().reverse().map((order) => {
+        const pct = Math.min(100, Math.round((order.done / order.qty) * 100));
+        return `<div class="glass-card rounded-3xl p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${getPlatformBadgeSvg(order.platform)}
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-gray-900 truncate">${escapeHtml(order.platformName)} — ${escapeHtml(order.serviceLabel)}</div>
+                <div class="text-[11px] text-gray-500 truncate">${escapeHtml(order.link)}</div>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0 ${pct >= 100 ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-700'}">
+              ${pct >= 100 ? 'Bajarildi' : 'Faol'}
+            </span>
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-[11px] text-gray-600 mb-1">
+              <span>${order.done} / ${order.qty} bajarildi</span>
+              <span class="font-semibold">-${formatCoins(order.cost)} tanga</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-gray-100 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-rose-400 to-pink-500 transition-all" style="width: ${pct}%"></div>
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" data-cancel-id="${escapeHtml(order.id)}" class="cancel-order-btn text-[11px] font-semibold text-gray-400 hover:text-rose-500 transition">
+              Bekor qilish va tangani qaytarish
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+
+      container.querySelectorAll('.cancel-order-btn').forEach((btn) => {
+        btn.addEventListener('click', () => cancelOrder(btn.dataset.cancelId));
+      });
+    }
+
+    function cancelOrder(orderId) {
+      const idx = state.orders.findIndex((o) => o.id === orderId);
+      if (idx === -1) return;
+      const order = state.orders[idx];
+      state.orders.splice(idx, 1);
+      state.tasks = state.tasks.filter((t) => t.orderId !== orderId);
+      state.balance = Math.round((state.balance + order.cost) * 10) / 10;
+      saveState();
+      renderBalances();
+      renderOrders();
+      showToast(`Buyurtma bekor qilindi (+${formatCoins(order.cost)} tanga qaytarildi)`, 'dark');
+    }
+
+    function openOrderModal(platformKey) {
+      currentPlatformKey = platformKey;
+      const cfg = PLATFORMS[platformKey];
+      currentServiceId = cfg.services[0].id;
+
+      document.getElementById('modalTitle').textContent = cfg.name;
+      const iconBox = document.getElementById('modalPlatformIcon');
+      iconBox.style.background = cfg.iconBg;
+      iconBox.innerHTML = getPlatformBadgeSvg(platformKey).match(/<svg[\s\S]*?<\/svg>/)[0];
+      document.getElementById('orderLink').placeholder = cfg.placeholder;
+      document.getElementById('orderLink').value = '';
+      document.getElementById('orderQty').value = '10';
+
+      renderServiceOptions();
+      updateOrderCost();
+      const modal = document.getElementById('orderModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeOrderModal() {
+      const modal = document.getElementById('orderModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderServiceOptions() {
+      const cfg = PLATFORMS[currentPlatformKey];
+      const box = document.getElementById('serviceOptions');
+      box.innerHTML = cfg.services.map((svc) => {
+        const active = svc.id === currentServiceId;
+        return `<button type="button" data-service-id="${svc.id}" class="service-btn p-2.5 rounded-2xl border text-left transition ${active ? 'border-rose-400 bg-rose-50 text-rose-700' : 'border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-300'}">
+          <div class="text-xs font-bold">${escapeHtml(svc.label)}</div>
+          <div class="text-[11px] opacity-80">${formatCoins(svc.costPerUnit)} tanga / dona</div>
+        </button>`;
+      }).join('');
+
+      box.querySelectorAll('.service-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentServiceId = btn.dataset.serviceId;
+          renderServiceOptions();
+          updateOrderCost();
+        });
+      });
+    }
+
+    function getSelectedService() {
+      return PLATFORMS[currentPlatformKey].services.find((s) => s.id === currentServiceId) || PLATFORMS[currentPlatformKey].services[0];
+    }
+
+    function updateOrderCost() {
+      const svc = getSelectedService();
+      const rawQty = parseInt(document.getElementById('orderQty').value, 10);
+      const qty = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 0;
+      const total = Math.ceil(qty * svc.costPerUnit * 10) / 10;
+
+      document.getElementById('unitPriceLabel').textContent = `1 dona = ${formatCoins(svc.costPerUnit)} tanga`;
+      document.getElementById('totalCost').textContent = formatCoins(total);
+      document.getElementById('modalBalance').textContent = formatCoins(state.balance);
+
+      const submitBtn = document.getElementById('submitOrderBtn');
+      const notEnough = total > state.balance || qty === 0;
+      submitBtn.classList.toggle('opacity-55', notEnough);
+      submitBtn.textContent = total > state.balance ? 'Tanga yetarli emas — Vazifa bajaring' : 'Buyurtmani joylash';
+
+      document.querySelectorAll('.qty-preset').forEach((b) => {
+        const isSel = parseInt(b.dataset.qty, 10) === qty;
+        b.className = 'qty-preset py-1.5 rounded-xl text-xs font-semibold transition ' +
+          (isSel ? 'bg-rose-100 text-rose-700' : 'bg-gray-100 text-gray-700 hover:bg-rose-50 hover:text-rose-600');
+      });
+    }
+
+    // Event bindings
+    document.querySelectorAll('.platform-card[data-platform]').forEach((card) => {
+      card.addEventListener('click', () => openOrderModal(card.dataset.platform));
+    });
+
+    document.getElementById('goToTasksBtn').addEventListener('click', () => switchTab('tasks'));
+    document.getElementById('profileEarnBtn').addEventListener('click', () => switchTab('tasks'));
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', closeOrderModal);
+    document.getElementById('orderModal').addEventListener('click', (e) => {
+      if (e.target.id === 'orderModal') closeOrderModal();
+    });
+
+    document.getElementById('orderQty').addEventListener('input', updateOrderCost);
+    document.querySelectorAll('.qty-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('orderQty').value = btn.dataset.qty;
+        updateOrderCost();
+      });
+    });
+
+    document.getElementById('orderForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const link = document.getElementById('orderLink').value.trim();
+      const qty = parseInt(document.getElementById('orderQty').value, 10);
+      const svc = getSelectedService();
+      const cost = Math.ceil(qty * svc.costPerUnit * 10) / 10;
+
+      if (!link) {
+        showToast('Havolani kiriting!', 'error');
+        return;
+      }
+      if (!Number.isFinite(qty) || qty < 1) {
+        showToast('Miqdorni to‘g‘ri kiriting!', 'error');
+        return;
+      }
+      if (cost > state.balance) {
+        closeOrderModal();
+        switchTab('tasks');
+        showToast('Balans yetarli emas. Vazifa bajarib tanga yig‘ing!', 'error');
+        return;
+      }
+
+      const orderId = 'ord_' + Date.now();
+      const cfg = PLATFORMS[currentPlatformKey];
+      state.balance = Math.round((state.balance - cost) * 10) / 10;
+      state.orders.push({
+        id: orderId,
+        platform: currentPlatformKey,
+        platformName: cfg.name,
+        serviceLabel: svc.label,
+        link,
+        qty,
+        done: 0,
+        cost
+      });
+
+      // Add directly to task feed so users can see the free exchange loop live
+      state.tasks.unshift({
+        id: 't_' + Date.now(),
+        orderId,
+        platform: currentPlatformKey,
+        type: svc.label,
+        title: `${link.replace(/^https?:\/\//, '')} — ${svc.verb}`,
+        link,
+        reward: svc.reward
+      });
+
+      saveState();
+      renderBalances();
+      renderTasks();
+      closeOrderModal();
+      switchTab('profile');
+      showToast('Buyurtma joylandi va Vazifalar ro‘yxatiga qo‘shildi!', 'success');
+    });
+
+    document.querySelectorAll('.filter-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        taskFilter = chip.dataset.filter;
+        document.querySelectorAll('.filter-chip').forEach((c) => {
+          const active = c.dataset.filter === taskFilter;
+          c.className = 'filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition ' +
+            (active ? 'bg-rose-500 text-white shadow-sm' : 'bg-white/80 text-gray-600 border border-gray-200');
+        });
+        renderTasks();
+      });
+    });
+
+    document.getElementById('copyRefBtn').addEventListener('click', () => {
+      const input = document.getElementById('refLink');
+      const copyFallback = () => {
+        input.select();
+        input.setSelectionRange(0, 99999);
+        try { document.execCommand('copy'); } catch (e) {}
+        showToast('Referal havola nusxalandi!', 'success');
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(input.value).then(() => {
+          showToast('Referal havola nusxalandi!', 'success');
+        }).catch(copyFallback);
+      } else {
+        copyFallback();
+      }
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      state = getDefaultState();
+      saveState();
+      renderBalances();
+      renderTasks();
+      renderOrders();
+      showToast('Demo ma’lumotlar qayta tiklandi (50 tanga).', 'dark');
+    });
+
+    // Initial render
+    renderBalances();
+    renderTasks();
+    renderOrders();
+  </script>
+</body>
+</html>
